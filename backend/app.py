@@ -79,6 +79,9 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+# Serve under an optional URL path prefix (e.g. '/cartunes' behind Cloudflare Tunnel)
+app.add_middleware(utils.PathPrefixMiddleware, prefix=config['url_path_prefix'])
+
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,

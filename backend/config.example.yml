@@ -17,6 +17,13 @@ liff_id: ''
 api_endpoints_port: 5000
 line_webhook_port: 5001
 
+# URL path prefix, if your reverse proxy serves the backend under a sub-path
+# without stripping it. For example, with Cloudflare Tunnel publishing
+# 'api.example.com/cartunes', set this to '/cartunes'.
+# Both servers (API and LINE webhook) will accept requests with or without the prefix.
+# Leave empty ('') if the backend is served at the root of the domain.
+url_path_prefix: ''
+
 # Frontend website configuration, where users can interact with the music player.
 # This is needed so user can access the website with LINE rich menu.
 frontend_url: 'https://cartunes.playfuni.net'

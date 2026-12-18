@@ -32,6 +32,10 @@ app.add_middleware(
 )
 
 config = utils.read_config()
+
+# Serve under an optional URL path prefix (e.g. '/cartunes' behind Cloudflare Tunnel)
+app.add_middleware(utils.PathPrefixMiddleware, prefix=config['url_path_prefix'])
+
 configuration = Configuration(access_token=config['line_channel_access_token'])
 async_handler = AsyncWebhookHandler(config['line_channel_secret'])
 
