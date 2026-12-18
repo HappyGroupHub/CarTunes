@@ -29,6 +29,13 @@ liff_id: ''
 api_endpoints_port: 5000
 line_webhook_port: 5001
 
+# URL path prefix, if your reverse proxy serves the backend under a sub-path
+# without stripping it. For example, with Cloudflare Tunnel publishing
+# 'api.example.com/cartunes', set this to '/cartunes'.
+# Both servers (API and LINE webhook) will accept requests with or without the prefix.
+# Leave empty ('') if the backend is served at the root of the domain.
+url_path_prefix: ''
+
 # Frontend website configuration, where users can interact with the music player.
 # This is needed so user can access the website with LINE rich menu.
 frontend_url: 'https://cartunes.playfuni.net'
@@ -136,6 +143,34 @@ line_message_throttle_seconds: 0.8
     sys.exit()
 
 
+def normalize_path_prefix(prefix) -> str:
+    """Normalize a URL path prefix to the form '/prefix' (no trailing slash), or '' if unset."""
+    prefix = str(prefix or '').strip().strip('/')
+    return f"/{prefix}" if prefix else ''
+
+
+class PathPrefixMiddleware:
+    """ASGI middleware that serves the app under an optional URL path prefix.
+
+    For requests whose path starts with the prefix (e.g. '/cartunes/api/...' coming
+    from a reverse proxy that does not strip the path), the prefix is set as the ASGI
+    root_path so routing matches '/api/...'. Requests without the prefix, such as the
+    internal localhost calls between the two servers, are passed through unchanged.
+    """
+
+    def __init__(self, app, prefix: str = ''):
+        self.app = app
+        self.prefix = normalize_path_prefix(prefix)
+
+    async def __call__(self, scope, receive, send):
+        if self.prefix and scope['type'] in ('http', 'websocket'):
+            path = scope['path']
+            if path == self.prefix or path.startswith(self.prefix + '/'):
+                scope = dict(scope)
+                scope['root_path'] = scope.get('root_path', '') + self.prefix
+        await self.app(scope, receive, send)
+
+
 def read_config():
     """Read config file.
 
@@ -158,6 +193,8 @@ def read_config():
                 'liff_id': data['liff_id'],
                 'api_endpoints_port': data['api_endpoints_port'],
                 'line_webhook_port': data['line_webhook_port'],
+                # Optional for backward compatibility with older config files
+                'url_path_prefix': normalize_path_prefix(data.get('url_path_prefix', '')),
                 'frontend_url': data['frontend_url'],
                 'song_start_delay_seconds': data['song_start_delay_seconds'],
                 'song_length_limit': data['song_length_limit'],

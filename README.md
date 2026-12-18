@@ -145,6 +145,10 @@ line_channel_secret: 'YOUR_CHANNEL_SECRET'
 api_endpoints_port: 5000
 line_webhook_port: 5001
 
+# URL path prefix, if your reverse proxy serves the backend under a sub-path
+# (e.g. Cloudflare Tunnel publishing 'api.example.com/cartunes'). Leave '' if not.
+url_path_prefix: ''
+
 # Frontend URL (for rich menu links)
 frontend_url: 'https://your-domain.com'
 
@@ -189,6 +193,7 @@ NEXT_PUBLIC_LINE_BOT_URL=https://line.me/R/ti/p/@YOUR_LINE_BOT
 
 Fill in your backend API URL in both `NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_WS_BASE_URL`.
 Most of the time, it should be the same URL, just change `http(s)` to `ws(s)` for the WebSocket URL.
+If the backend is served under a sub-path (see `url_path_prefix`), include it, e.g. `https://api.example.com/cartunes`.
 Place your LINE bot invite link in `NEXT_PUBLIC_LINE_BOT_URL`.
 
 ### How to get LINE channel access token and secret
@@ -361,6 +366,10 @@ line_channel_secret: 'YOUR_CHANNEL_SECRET'
 api_endpoints_port: 5000
 line_webhook_port: 5001
 
+# URL 路徑前綴，若反向代理把後端放在子路徑下（例如 Cloudflare Tunnel 發布為
+# 'api.example.com/cartunes'）就填 '/cartunes'，不需要則留空 ''
+url_path_prefix: ''
+
 # 前端網址（用於 Rich Menu 連結）
 frontend_url: 'https://your-domain.com'
 
@@ -405,6 +414,7 @@ NEXT_PUBLIC_LINE_BOT_URL=https://line.me/R/ti/p/@YOUR_LINE_BOT
 
 在 `NEXT_PUBLIC_API_BASE_URL` 和 `NEXT_PUBLIC_WS_BASE_URL` 中填入您的後端 API URL。
 大多數情況下應該是相同的 URL，只需將 `http(s)` 改為 `ws(s)` 用於 WebSocket URL。
+若後端放在子路徑下（見 `url_path_prefix`），網址要包含該路徑，例如 `https://api.example.com/cartunes`。
 在 `NEXT_PUBLIC_LINE_BOT_URL` 中放置您的 LINE bot 邀請連結。
 
 ### 如何取得 LINE channel access token 和 secret
