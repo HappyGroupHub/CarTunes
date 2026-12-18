@@ -340,9 +340,8 @@ async def create_room(
     Create a new room
     Only allow creation by internal calls (called by line_bot.py)
     """
-    # Only allow requests from localhost
-    client_ip = request.client.host
-    if client_ip != "127.0.0.1":
+    # Only allow internal calls from the other backend server
+    if not utils.is_internal_request(request, config):
         raise HTTPException(status_code=403, detail="Forbidden: Internal use only")
 
     if not room_manager.can_create_room():
@@ -370,9 +369,8 @@ async def create_room(
 @app.post("/api/room/join", response_model=RoomResponse)
 async def join_room(request_object: Request, request: JoinRoomRequest):
     """Join an existing room"""
-    # Only allow requests from localhost
-    client_ip = request_object.client.host
-    if client_ip != "127.0.0.1":
+    # Only allow internal calls from the other backend server
+    if not utils.is_internal_request(request_object, config):
         raise HTTPException(status_code=403, detail="Forbidden: Internal use only")
 
     if request.room_id in room_manager.rooms and \
@@ -445,9 +443,8 @@ async def get_room(room_id: str):
 @app.delete("/api/room/{room_id}/leave")
 async def leave_room(request: Request, room_id: str, user_id: str = Query(...)):
     """Leave a room"""
-    # Only allow requests from localhost
-    client_ip = request.client.host
-    if client_ip != "127.0.0.1":
+    # Only allow internal calls from the other backend server
+    if not utils.is_internal_request(request, config):
         raise HTTPException(status_code=403, detail="Forbidden: Internal use only")
 
     success = room_manager.leave_room(room_id, user_id)
