@@ -609,7 +609,8 @@ class RoomManager:
                         with httpx.Client() as client:
                             client.delete(
                                 f"http://localhost:{config['line_webhook_port']}/api/room/leave",
-                                params={"user_id": member.user_id}
+                                params={"user_id": member.user_id},
+                                headers=utils.internal_api_headers(config)
                             )
                     except Exception as e:
                         logger.error(

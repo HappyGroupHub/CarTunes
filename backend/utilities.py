@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 import re
 import sys
 import urllib.parse
@@ -141,6 +143,38 @@ line_message_throttle_seconds: 0.8
                    )
         file.close()
     sys.exit()
+
+
+INTERNAL_TOKEN_HEADER = 'X-CarTunes-Internal-Token'
+LOOPBACK_HOSTS = ('127.0.0.1', '::1')
+
+
+def internal_api_token(config: dict) -> str:
+    """Token for internal calls between the API server and the LINE bot server.
+
+    Derived from the LINE channel secret, which both servers read from config.yml,
+    so the secret itself is never sent over the network.
+    """
+    return hmac.new(config['line_channel_secret'].encode(), b'cartunes-internal-api',
+                    hashlib.sha256).hexdigest()
+
+
+def internal_api_headers(config: dict) -> dict:
+    """Headers to attach to internal calls between the two backend servers."""
+    return {INTERNAL_TOKEN_HEADER: internal_api_token(config)}
+
+
+def is_internal_request(request, config: dict) -> bool:
+    """Check that a request is an internal call from the other backend server.
+
+    Checking the client IP alone is not enough: a reverse proxy running on the same
+    host (e.g. cloudflared for Cloudflare Tunnel, or nginx) forwards public traffic
+    from 127.0.0.1. So the request must also carry the internal token.
+    """
+    if not request.client or request.client.host not in LOOPBACK_HOSTS:
+        return False
+    token = request.headers.get(INTERNAL_TOKEN_HEADER, '')
+    return hmac.compare_digest(token, internal_api_token(config))
 
 
 def normalize_path_prefix(prefix) -> str:

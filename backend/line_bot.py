@@ -118,7 +118,8 @@ async def create_room_via_api(user_id: str, user_name: str) -> (bool, str | None
         async with httpx.AsyncClient() as client:
             response = await client.post(
                 f"http://localhost:{config['api_endpoints_port']}/api/room/create",
-                params={"user_id": user_id, "user_name": user_name}
+                params={"user_id": user_id, "user_name": user_name},
+                headers=utils.internal_api_headers(config)
             )
         if response.status_code == 200:
             room_id = response.json()['room_id']
@@ -275,7 +276,8 @@ async def join_room(user_id: str, room_id: str, user_name: str) -> (bool, str | 
         async with httpx.AsyncClient() as client:
             response = await client.post(
                 f"http://localhost:{config['api_endpoints_port']}/api/room/join",
-                json={"room_id": room_id, "user_id": user_id, "user_name": user_name}
+                json={"room_id": room_id, "user_id": user_id, "user_name": user_name},
+                headers=utils.internal_api_headers(config)
             )
         if response.status_code == 200:
             # Successfully joined room
@@ -306,7 +308,8 @@ async def leave_room(user_id: str, room_id: str) -> bool:
         async with httpx.AsyncClient() as client:
             response = await client.delete(
                 f"http://localhost:{config['api_endpoints_port']}/api/room/{room_id}/leave",
-                params={"user_id": user_id}
+                params={"user_id": user_id},
+                headers=utils.internal_api_headers(config)
             )
 
         if response.status_code == 200:
@@ -331,9 +334,8 @@ async def clear_user_rooms(request: Request, user_id: str):
     It is designed to be called internally to clear specific user in user_rooms while
     system cleaning up inactive rooms.
     """
-    # Only allow requests from localhost
-    client_ip = request.client.host
-    if client_ip != "127.0.0.1":
+    # Only allow internal calls from the other backend server
+    if not utils.is_internal_request(request, config):
         raise HTTPException(status_code=403, detail="Forbidden: Internal use only")
 
     # Clear local user_rooms tracking
